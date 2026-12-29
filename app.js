@@ -172,8 +172,8 @@
   function intro() {
     if (reduce) return;
     G.timeline()
-      .from('.sidebar', { x: 60, opacity: 0, duration: .6, ease: 'power3.out' })
-      .from('.bot, .nav', { x: 30, opacity: 0, stagger: .04, duration: .35 }, '-=.3')
+      .from(matchMedia('(max-width: 820px)').matches ? [] : '.sidebar', { x: 60, opacity: 0, duration: .6, ease: 'power3.out', clearProps: 'transform,opacity' })
+      .from('.bot, .nav', { x: 30, opacity: 0, stagger: .04, duration: .35, clearProps: 'transform,opacity' }, '-=.3')
       .from('.topbar', { y: -30, opacity: 0, duration: .5 }, '-=.4')
       .from('.hero', { scale: .94, opacity: 0, duration: .6, ease: 'back.out(1.4)' }, '-=.3')
       .from('.stat', { y: 30, opacity: 0, scale: .9, stagger: .08, duration: .5, ease: 'back.out(1.7)' }, '-=.3')
@@ -262,7 +262,7 @@
     if (r.active) { await startApp(); selectBot(r.active); } else openSetup(true);
   });
   // mobile drawer
-  const drawer = (open) => { document.body.classList.toggle('drawer-open', open); };
+  const drawer = (open) => { const sb = $('.sidebar'); sb.style.transform = ''; sb.style.opacity = ''; document.body.classList.toggle('drawer-open', open); };
   $('#menuBtn').addEventListener('click', () => drawer(!document.body.classList.contains('drawer-open')));
   $('#scrim').addEventListener('click', () => drawer(false));
   document.addEventListener('click', (e) => { if (e.target.closest('.nav, .bot, #addBotBtn')) drawer(false); });

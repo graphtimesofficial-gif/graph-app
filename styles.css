@@ -111,7 +111,7 @@ input,textarea{font-size:16px}
 @media (max-width:820px){
   .menu-btn{display:grid;place-items:center}
   .sidebar{position:fixed;top:0;bottom:0;right:0;z-index:6;width:280px;padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);background:#0a0a0a}
-  body.drawer-open .sidebar{transform:none}
+  body.drawer-open .sidebar{transform:none!important;opacity:1!important}
   body.drawer-open .scrim{display:block;position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
   main{padding:16px 16px calc(30px + env(safe-area-inset-bottom))}
   .topbar{margin-bottom:16px}.topbar h2{font-size:20px}
