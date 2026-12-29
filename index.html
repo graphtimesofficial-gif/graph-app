@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src https://api.telegram.org https://t.me;" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="گراف" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<title>داشبورد گراف</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+
+<!-- Add bot (first run + modal) -->
+<section id="setup" class="setup hidden">
+  <div class="setup-card card">
+    <button id="setupClose" class="close hidden" title="بستن">✕</button>
+    <div class="avatar big">+</div>
+    <h1 id="setupTitle">افزودن ربات</h1>
+    <p class="muted">توکن ربات رو از BotFather وارد کن. توکن فقط روی همین گوشی ذخیره میشه.</p>
+    <input id="tokenInput" type="password" placeholder="123456789:AA..." dir="ltr" autocomplete="off" />
+    <input id="targetInput" type="text" placeholder="کانال یا گروه (اختیاری): @MyChannel" dir="ltr" />
+    <button id="tokenSave" class="btn primary">اتصال</button>
+    <div id="tokenMsg" class="msg"></div>
+  </div>
+</section>
+
+<div id="app" class="app hidden">
+  <div id="scrim" class="scrim"></div>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="avatar">گ</div>
+      <div><div class="brand-title">گراف</div><div class="brand-sub">مدیریت ربات‌ها</div></div>
+    </div>
+
+    <div class="section-label">ربات‌ها</div>
+    <div id="botList" class="bot-list"></div>
+    <button id="addBotBtn" class="btn ghost add-bot">+ افزودن ربات</button>
+
+    <div class="section-label">پنل ربات</div>
+    <nav>
+      <button class="nav active" data-view="dash"><span class="ic">◆</span>داشبورد</button>
+      <button class="nav" data-view="reports"><span class="ic">▤</span>پیام‌های کانال</button>
+      <button class="nav" data-view="inbox"><span class="ic">✉</span>پیام‌های دریافتی</button>
+      <button class="nav" data-view="pinned"><span class="ic">📌</span>سند پین‌شده</button>
+      <button class="nav" data-view="send"><span class="ic">➤</span>ارسال پیام</button>
+      <button class="nav" data-view="conn"><span class="ic">⛓</span>اتصال‌ها</button>
+      <button class="nav" data-view="settings"><span class="ic">⚙</span>تنظیمات</button>
+    </nav>
+    <div class="online"><span class="dot"></span><span id="onlineText">در حال اتصال…</span></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <button id="menuBtn" class="menu-btn" aria-label="منو">☰</button>
+      <div class="tb-title">
+        <h2 id="viewTitle">داشبورد</h2>
+        <div id="botSubtitle" class="muted small"></div>
+      </div>
+      <div class="top-actions">
+        <span id="lastSync" class="muted small"></span>
+        <button id="refreshBtn" class="btn ghost">↻ بروزرسانی</button>
+      </div>
+    </header>
+
+    <section class="view" id="view-dash">
+      <div class="hero card gborder">
+        <div class="hero-label" id="heroLabel">وضعیت</div>
+        <div id="heroStatus" class="hero-status">در حال بارگذاری…</div>
+        <div id="heroUpdated" class="muted small"></div>
+        <button id="openTarget" class="btn primary hidden">باز کردن کانال</button>
+      </div>
+      <div class="stats">
+        <div class="stat card"><div class="stat-num" id="statPosts">۰</div><div class="stat-label">پیام‌های اخیر کانال</div></div>
+        <div class="stat card"><div class="stat-num" id="statInbox">۰</div><div class="stat-label">پیام‌های دریافتی اخیر</div></div>
+        <div class="stat card"><div class="stat-num" id="statA">۰</div><div class="stat-label" id="statALabel">پروژه‌های انجام‌شده</div></div>
+        <div class="stat card"><div class="stat-num" id="statB">۰</div><div class="stat-label" id="statBLabel">پروژه‌های فعال</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>آخرین پیام کانال</h3><div id="lastReport" class="post-text muted">—</div></div>
+        <div class="card"><h3 id="sideTitle">سند پین‌شده</h3><ul id="miniTimeline" class="timeline"></ul></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-reports"><div id="postsList" class="posts"></div></section>
+    <section class="view hidden" id="view-inbox"><div id="inboxList" class="posts"></div></section>
+    <section class="view hidden" id="view-pinned"><div class="card md" id="pinnedBody">—</div></section>
+
+    <section class="view hidden" id="view-send">
+      <div class="card">
+        <h3 id="sendTitle">ارسال پیام</h3>
+        <textarea id="sendText" rows="8" placeholder="پیامت رو بنویس…"></textarea>
+        <div class="send-row"><span id="charCount" class="muted small">۰ / ۴۰۰۰</span><button id="sendBtn" class="btn primary">ارسال</button></div>
+        <div id="sendMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-conn"><div class="conn-list" id="connList"></div></section>
+
+    <section class="view hidden" id="view-settings">
+      <div class="card">
+        <h3>کانال یا گروه این ربات</h3>
+        <p class="muted small">یوزرنیم کانال (مثل @MyChannel) یا آیدی عددی چت. ربات باید توی کانال ادمین باشه.</p>
+        <input id="targetEdit" type="text" dir="ltr" placeholder="@MyChannel" />
+        <div class="send-row"><span id="targetMsg" class="muted small"></span><button id="targetSave" class="btn ghost">ذخیره</button></div>
+      </div>
+      <div class="card">
+        <h3>حذف این ربات</h3>
+        <p class="muted small">توکن این ربات از این گوشی پاک میشه. خود ربات توی تلگرام دست نمی‌خوره.</p>
+        <button id="removeBot" class="btn danger">حذف ربات از اپ</button>
+      </div>
+      <div class="card"><h3>درباره</h3><p class="muted" id="aboutText"></p></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/marked.min.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+<script src="sw-register.js"></script>
+</body>
+</html>
